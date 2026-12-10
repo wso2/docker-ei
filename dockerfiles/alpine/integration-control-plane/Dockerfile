@@ -67,7 +67,7 @@ ENV JAVA_HOME=/opt/java/openjdk \
     PATH="/usr/glibc-compat/bin:/opt/java/openjdk/bin:$PATH"
 
 LABEL maintainer="WSO2 Docker Maintainers <dev@wso2.org>" \
-      com.wso2.docker.source="https://github.com/wso2/docker-ei/releases/tag/v4.6.0.6"
+      com.wso2.docker.source="https://github.com/wso2/docker-ei/releases/tag/v4.6.0.7"
 
 ARG USER=wso2carbon
 ARG USER_ID=10802
