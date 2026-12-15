@@ -16,6 +16,18 @@
 #
 # ------------------------------------------------------------------------
 
+# optional product ZIP inside the build context, used instead of WSO2_SERVER_DIST_URL
+ARG BINARY_PATH=""
+
+# extract the BINARY_PATH ZIP, if given, in a separate stage so that the ZIP is not kept in the image
+FROM alpine:3.24.2 AS binary
+ARG BINARY_PATH
+COPY ${BINARY_PATH:-docker-entrypoint.sh} /tmp/binary/
+RUN mkdir /binary \
+    && if [ -n "${BINARY_PATH}" ]; then \
+        unzip -q -d /binary "/tmp/binary/$(basename "${BINARY_PATH}")"; \
+    fi
+
 # set base Docker image to Alpine Docker image
 FROM alpine:3.24.2
 
@@ -76,6 +88,7 @@ ARG WSO2_SERVER_REPOSITORY=micro-integrator
 ARG WSO2_SERVER=${WSO2_SERVER_NAME}-${WSO2_SERVER_VERSION}
 ARG WSO2_SERVER_HOME=${USER_HOME}/${WSO2_SERVER}
 ARG WSO2_SERVER_DIST_URL=<MI_DIST_URL>
+ARG BINARY_PATH
 # build argument for MOTD
 ARG MOTD='printf "\n\
  Welcome to WSO2 Docker Resources \n\
@@ -95,11 +108,16 @@ RUN \
 COPY --chown=wso2carbon:wso2 docker-entrypoint.sh ${USER_HOME}/
 
 # add the WSO2 product distribution to user's home directory
+COPY --from=binary --chown=wso2carbon:wso2 /binary/ ${USER_HOME}/
 RUN \
-    wget -O ${WSO2_SERVER}.zip "${WSO2_SERVER_DIST_URL}" \
-    && unzip -d ${USER_HOME} ${WSO2_SERVER}.zip \
-    && rm -f ${WSO2_SERVER}.zip \
-    && chown wso2carbon:wso2 -R ${WSO2_SERVER_HOME}
+    if [ -z "${BINARY_PATH}" ]; then \
+        wget -O ${WSO2_SERVER}.zip "${WSO2_SERVER_DIST_URL}" \
+        && unzip -d ${USER_HOME} ${WSO2_SERVER}.zip \
+        && rm -f ${WSO2_SERVER}.zip \
+        && chown wso2carbon:wso2 -R ${WSO2_SERVER_HOME}; \
+    else \
+        chmod g-s ${WSO2_SERVER_HOME}; \
+    fi
 
 # set the user and work directory
 USER ${USER_ID}
