@@ -26,6 +26,11 @@ git clone https://github.com/wso2/docker-ei.git
   Execute `docker build` command as shown below.
     + `docker build -t wso2mi:4.6.0 .`
 
+- Alternatively, instead of hosting the pack, place `wso2mi-4.6.0.zip` inside `<MI_DOCKERFILE_HOME>` (the build context)
+  and pass its path relative to the build context using the `BINARY_PATH` build argument. The pack will then be used
+  directly instead of being downloaded.
+    + `docker build --build-arg BINARY_PATH=wso2mi-4.6.0.zip -t wso2mi:4.6.0 .`
+
 > By default, the Docker image will prepackage the General Availability (GA) release version of the relevant WSO2 product.
 
 ##### 3. Running the Docker image.
